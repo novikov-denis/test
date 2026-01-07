@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Dashboard</h1>
+<div class="row">
+    <div class="col-md-4">
+        <div class="card text-white bg-primary mb-3">
+            <div class="card-header">Users</div>
+            <div class="card-body">
+                <h5 class="card-title">{{ user_count }}</h5>
+                <p class="card-text">Registered Telegram users.</p>
+                <a href="/admin/users" class="btn btn-light btn-sm">Manage</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-success mb-3">
+            <div class="card-header">Groups</div>
+            <div class="card-body">
+                <h5 class="card-title">{{ group_count }}</h5>
+                <p class="card-text">Groups with notification rules.</p>
+                <a href="/admin/groups" class="btn btn-light btn-sm">Manage</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-info mb-3">
+            <div class="card-header">Requests</div>
+            <div class="card-body">
+                <h5 class="card-title">{{ request_count }}</h5>
+                <p class="card-text">Total webhook requests received.</p>
+                <a href="/admin/requests" class="btn btn-light btn-sm">View Log</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

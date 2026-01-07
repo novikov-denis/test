@@ -1,60 +1,45 @@
-# Diplodoc Static Template
+# Yandex Tracker Bot & Admin Interface
 
-### Confgure GitHub Pages
+This project implements a Telegram bot and an Admin Dashboard to manage notifications from Yandex Tracker.
 
-Enable GitHub pages (Settings -> Pages -> Build and deployment (Source) -> GitHub Action), then your github action will start working
+## Features
 
-### Local run
+- **Telegram Bot**: Registers users and sends notifications.
+- **Yandex Tracker Webhook**: Receives events from Yandex Tracker.
+- **Admin Dashboard**: 
+    - Manage Users and Groups.
+    - Configure Notification Rules (routing rules based on Tracker event data).
+    - View Request Logs.
 
-```sh
-rm -rf ./build
-npx -y @diplodoc/cli -i ./ -o ./build
-npx -y http-server ./build --port=5000 --host=0.0.0.0 --cors
-```
+## Setup
 
-After that, just open http://localhost:5000
+1. **Install Dependencies**:
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-### Docker
+2. **Configuration**:
+   Create a `.env` file in the root directory:
+   ```env
+   BOT_TOKEN=your_telegram_bot_token
+   ```
 
-If you need to build docker, just run the code
+3. **Run the Application**:
+   ```bash
+   uvicorn app.main:app --host 0.0.0.0 --port 8000
+   ```
 
-```sh
-rm -rf ./build ./_site
-npx -y @diplodoc/cli -i ./ -o ./_site
-DOCKER_BUILDKIT=1 docker build --platform linux/amd64 -t MYCOMPANY/docs .
-docker push MYCOMPANY/docs:latest
-```
+## Usage
 
-### GitHub Docker build Action
+- **Admin Interface**: Open [http://localhost:8000/admin](http://localhost:8000/admin).
+- **Telegram Bot**: Start the bot (`/start`) to register.
+- **Yandex Tracker**: Configure webhooks to point to `http://your-server-url/webhook`.
 
-Add the following secrets into the secret storage
+## Notification Logic
 
-```
-DOCKERHUB_USERNAME
-DOCKERHUB_TOKEN
-```
-
-Add the following steps into `.github/workflows/build.yml`
-
-```yaml
-      -
-        name: Set up QEMU
-        uses: docker/setup-qemu-action@v3
-      -
-        name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-      -
-        name: Login to Docker Hub
-        uses: docker/login-action@v3
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-      -
-        name: Build and push
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          push: true
-          tags: MYCOMPANY/docs:latest
-```
-
+1. **Users** join the bot and are saved in the database.
+2. **Admins** create **Groups** (e.g., "BizDev", "Content") and assign Users to them.
+3. **Admins** create **Rules** for each Group.
+   - Example Rule: `queue` = `CONTENT` -> Send to "Content" Group.
+   - Example Rule: `summary` contains `Urgent` -> Send to "BizDev" Group.
+4. When a webhook arrives, the system matches the payload against rules and routes notifications to the correct users.

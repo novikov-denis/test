@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Groups & Notification Rules</h2>
+
+<div class="mb-4">
+    <form action="/admin/groups/create" method="post" class="row g-3">
+        <div class="col-auto">
+            <input type="text" name="name" class="form-control" placeholder="New Group Name" required>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">Create Group</button>
+        </div>
+    </form>
+</div>
+
+{% for group in groups %}
+<div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">{{ group.name }}</h5>
+        <form action="/admin/groups/delete" method="post" onsubmit="return confirm('Are you sure?');">
+            <input type="hidden" name="group_id" value="{{ group.id }}">
+            <button type="submit" class="btn btn-danger btn-sm">Delete Group</button>
+        </form>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <h6>Users in this Group</h6>
+                <ul class="list-group mb-3">
+                    {% for user in group.users %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        {{ user.full_name }} ({{ user.username }})
+                        <form action="/admin/groups/remove_user" method="post" style="display:inline;">
+                            <input type="hidden" name="group_id" value="{{ group.id }}">
+                            <input type="hidden" name="user_id" value="{{ user.id }}">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">X</button>
+                        </form>
+                    </li>
+                    {% endfor %}
+                </ul>
+                <form action="/admin/groups/add_user" method="post" class="d-flex gap-2">
+                    <input type="hidden" name="group_id" value="{{ group.id }}">
+                    <select name="user_id" class="form-select form-select-sm">
+                        {% for user in all_users %}
+                        <option value="{{ user.id }}">{{ user.full_name }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-sm btn-outline-primary">Add</button>
+                </form>
+            </div>
+            <div class="col-md-6">
+                <h6>Notification Rules</h6>
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Field</th>
+                            <th>Value</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rule in group.rules %}
+                        <tr>
+                            <td>{{ rule.condition_field }}</td>
+                            <td>{{ rule.condition_value }}</td>
+                            <td>
+                                <form action="/admin/rules/delete" method="post">
+                                    <input type="hidden" name="rule_id" value="{{ rule.id }}">
+                                    <button type="submit" class="btn btn-sm btn-link text-danger p-0">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <form action="/admin/rules/create" method="post" class="row g-2">
+                    <input type="hidden" name="group_id" value="{{ group.id }}">
+                    <div class="col-4">
+                        <select name="field" class="form-select form-select-sm">
+                            <option value="queue">Queue (Key)</option>
+                            <option value="summary">Summary (Contains)</option>
+                            <option value="event">Event (Exact)</option>
+                        </select>
+                    </div>
+                    <div class="col-5">
+                        <input type="text" name="value" class="form-control form-control-sm" placeholder="Value" required>
+                    </div>
+                    <div class="col-3">
+                        <button type="submit" class="btn btn-sm btn-outline-success w-100">Add Rule</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

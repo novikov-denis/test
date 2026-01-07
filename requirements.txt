@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+aiogram
+sqlmodel
+jinja2
+python-multipart
+aiosqlite
+python-dotenv
+requests

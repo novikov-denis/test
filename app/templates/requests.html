@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Recent Requests</h2>
+<table class="table table-sm font-monospace" style="font-size: 0.85rem;">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Time</th>
+            <th>Status</th>
+            <th>Payload</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for req in requests %}
+        <tr>
+            <td>{{ req.id }}</td>
+            <td>{{ req.created_at }}</td>
+            <td>{{ req.status }}</td>
+            <td>
+                <details>
+                    <summary>View JSON</summary>
+                    <pre>{{ req.payload }}</pre>
+                </details>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
