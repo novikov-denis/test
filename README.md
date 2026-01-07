@@ -1,60 +1,61 @@
-# Diplodoc Static Template
+## Бот для Яндекс Трекера + админка
 
-### Confgure GitHub Pages
+Проект принимает входящие запросы (webhook) от бота в Яндекс Трекере, классифицирует их по правилам и создает уведомления нужным людям (через группы).
 
-Enable GitHub pages (Settings -> Pages -> Build and deployment (Source) -> GitHub Action), then your github action will start working
+### Что внутри
 
-### Local run
+- **Webhook API**: `POST /tracker/webhook` — принимает события, сохраняет их в БД, применяет правила, создает уведомления.
+- **Админ-интерфейс**: `/admin/*` — управление пользователями/группами/правилами, просмотр входящих запросов и уведомлений.
+- **Хранилище**: SQLite (файл по умолчанию `./data/app.db`).
 
-```sh
-rm -rf ./build
-npx -y @diplodoc/cli -i ./ -o ./build
-npx -y http-server ./build --port=5000 --host=0.0.0.0 --cors
+### Быстрый старт (локально)
+
+1) Установить зависимости:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
 ```
 
-After that, just open http://localhost:5000
+2) Запустить:
 
-### Docker
-
-If you need to build docker, just run the code
-
-```sh
-rm -rf ./build ./_site
-npx -y @diplodoc/cli -i ./ -o ./_site
-DOCKER_BUILDKIT=1 docker build --platform linux/amd64 -t MYCOMPANY/docs .
-docker push MYCOMPANY/docs:latest
+```bash
+export ADMIN_USER=admin
+export ADMIN_PASSWORD=admin
+export DATABASE_URL="sqlite:///./data/app.db"
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-### GitHub Docker build Action
+3) Открыть:
+- Админка: `http://localhost:8000/admin/` (Basic Auth)
+- Swagger: `http://localhost:8000/docs`
 
-Add the following secrets into the secret storage
+### Настройка webhook
 
-```
-DOCKERHUB_USERNAME
-DOCKERHUB_TOKEN
-```
+Webhook endpoint:
 
-Add the following steps into `.github/workflows/build.yml`
+- `POST /tracker/webhook`
+- Заголовок опционально: `X-Webhook-Secret: <секрет>` (если задан `WEBHOOK_SECRET`)
 
-```yaml
-      -
-        name: Set up QEMU
-        uses: docker/setup-qemu-action@v3
-      -
-        name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-      -
-        name: Login to Docker Hub
-        uses: docker/login-action@v3
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-      -
-        name: Build and push
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          push: true
-          tags: MYCOMPANY/docs:latest
-```
+Полезно передавать JSON с полями (поддерживаются как “как есть”, так и вложенно/частично):
+- `issue.key`, `issue.summary`, `issue.queue`, `issue.type`, `issue.tags`
+- `author`, `created_at`
+- `text`/`message`/`summary` — для правил по regex
+
+### Как работают правила
+
+Правило матчится по любому из критериев (если задан):
+- queue (точное совпадение)
+- type (точное совпадение)
+- regex по “тексту” события (summary/message)
+
+Если правило сработало — создаются уведомления для всех пользователей в целевой группе.
+
+### Переменные окружения
+
+- **ADMIN_USER / ADMIN_PASSWORD**: Basic Auth для админки (и для API управления, если понадобится).
+- **WEBHOOK_SECRET**: если задан, webhook требует `X-Webhook-Secret`.
+- **DATABASE_URL**: по умолчанию `sqlite:///./data/app.db`
+- **SMTP_HOST/SMTP_PORT/SMTP_USER/SMTP_PASSWORD/SMTP_FROM**: опционально для отправки email (в MVP можно не настраивать — уведомления просто будут в БД).
 

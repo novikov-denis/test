@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1>Уведомления</h1>
+
+  <div class="card">
+    <div class="row">
+      <div class="muted">
+        SMTP: <b>{{ "включен" if smtp_enabled else "не настроен" }}</b>
+      </div>
+      <form method="post" action="/admin/notifications/send_pending">
+        <button type="submit">Отправить pending (до 200)</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="card">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Event</th>
+          <th>User</th>
+          <th>Channel</th>
+          <th>Status</th>
+          <th>Subject</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for n in notifications %}
+          <tr>
+            <td>{{ n.id }}</td>
+            <td><a href="/admin/requests/{{ n.event_id }}">#{{ n.event_id }}</a></td>
+            <td>{{ n.user.email if n.user else n.user_id }}</td>
+            <td>{{ n.channel }}</td>
+            <td><span class="pill pill-{{ n.status }}">{{ n.status }}</span></td>
+            <td class="truncate">{{ n.subject }}</td>
+            <td>
+              <form method="post" action="/admin/notifications/{{ n.id }}/send">
+                <button type="submit">Send</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% if not notifications %}
+      <div class="muted">Уведомлений пока нет.</div>
+    {% endif %}
+  </div>
+{% endblock %}
+

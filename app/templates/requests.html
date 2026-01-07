@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1>Входящие запросы</h1>
+  <div class="card">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Время</th>
+          <th>Issue</th>
+          <th>Queue</th>
+          <th>Type</th>
+          <th>Summary</th>
+          <th>Author</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in events %}
+          <tr>
+            <td><a href="/admin/requests/{{ e.id }}">{{ e.id }}</a></td>
+            <td>{{ e.received_at }}</td>
+            <td>{{ e.issue_key or "-" }}</td>
+            <td>{{ e.issue_queue or "-" }}</td>
+            <td>{{ e.issue_type or "-" }}</td>
+            <td class="truncate">{{ e.issue_summary or "-" }}</td>
+            <td>{{ e.author or "-" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% if not events %}
+      <div class="muted">Пока нет событий. Отправьте тестовый webhook на <code>/tracker/webhook</code>.</div>
+    {% endif %}
+  </div>
+{% endblock %}
+

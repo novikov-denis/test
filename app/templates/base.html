@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{{ title or "Tracker Bot Admin" }}</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container">
+        <div class="brand">Tracker Bot Admin</div>
+        <nav class="nav">
+          <a href="/admin/requests">Запросы</a>
+          <a href="/admin/notifications">Уведомления</a>
+          <a href="/admin/users">Пользователи</a>
+          <a href="/admin/groups">Группы</a>
+          <a href="/admin/rules">Правила</a>
+          <a href="/docs">API</a>
+        </nav>
+      </div>
+    </header>
+    <main class="container">
+      {% block content %}{% endblock %}
+    </main>
+  </body>
+</html>
+

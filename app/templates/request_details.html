@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1>Запрос #{{ event.id }}</h1>
+  <div class="grid">
+    <div class="card">
+      <h2>Извлеченные поля</h2>
+      <dl class="dl">
+        <dt>Received</dt><dd>{{ event.received_at }}</dd>
+        <dt>Issue</dt><dd>{{ event.issue_key or "-" }}</dd>
+        <dt>Queue</dt><dd>{{ event.issue_queue or "-" }}</dd>
+        <dt>Type</dt><dd>{{ event.issue_type or "-" }}</dd>
+        <dt>Summary</dt><dd>{{ event.issue_summary or "-" }}</dd>
+        <dt>Author</dt><dd>{{ event.author or "-" }}</dd>
+      </dl>
+    </div>
+    <div class="card">
+      <h2>Уведомления</h2>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>User</th>
+            <th>Channel</th>
+            <th>Status</th>
+            <th>Sent</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for n in notifications %}
+            <tr>
+              <td>{{ n.id }}</td>
+              <td>{{ n.user_id }}</td>
+              <td>{{ n.channel }}</td>
+              <td><span class="pill pill-{{ n.status }}">{{ n.status }}</span></td>
+              <td>{{ n.sent_at or "-" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% if not notifications %}
+        <div class="muted">Уведомлений нет (возможно, нет правил/групп/пользователей).</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Raw JSON</h2>
+    <pre class="pre">{{ event.raw_json }}</pre>
+  </div>
+{% endblock %}
+

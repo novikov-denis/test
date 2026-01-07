@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1>Правила уведомлений</h1>
+
+  <div class="card">
+    <h2>Создать правило</h2>
+    <form method="post" action="/admin/rules" class="form">
+      <label>Название<br/><input name="name" placeholder="Bizdev: новые продажи" required /></label>
+      <label>Группа<br/>
+        <select name="group_id" required>
+          {% for g in groups %}
+            <option value="{{ g.id }}">{{ g.name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <div class="grid-3">
+        <label>Queue (точно)<br/><input name="match_queue" placeholder="SALES" /></label>
+        <label>Type (точно)<br/><input name="match_type" placeholder="request" /></label>
+        <label>Regex по тексту<br/><input name="match_text_regex" placeholder="(bizdev|sales|партнер)" /></label>
+      </div>
+      <button type="submit">Создать</button>
+    </form>
+    {% if not groups %}
+      <div class="muted">Сначала создайте группу.</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Список</h2>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Название</th>
+          <th>Группа</th>
+          <th>Queue</th>
+          <th>Type</th>
+          <th>Regex</th>
+          <th>Статус</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rules %}
+          <tr>
+            <td>{{ r.id }}</td>
+            <td>{{ r.name }}</td>
+            <td>{{ r.group_id }}</td>
+            <td>{{ r.match_queue or "-" }}</td>
+            <td>{{ r.match_type or "-" }}</td>
+            <td class="truncate">{{ r.match_text_regex or "-" }}</td>
+            <td><span class="pill pill-{{ "sent" if r.is_active else "failed" }}">{{ "active" if r.is_active else "inactive" }}</span></td>
+            <td>
+              <form method="post" action="/admin/rules/{{ r.id }}/toggle">
+                <button type="submit">{{ "Выключить" if r.is_active else "Включить" }}</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% if not rules %}
+      <div class="muted">Правил пока нет.</div>
+    {% endif %}
+  </div>
+{% endblock %}
+

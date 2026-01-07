@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1>Пользователи</h1>
+
+  <div class="card">
+    <h2>Добавить пользователя</h2>
+    <form method="post" action="/admin/users" class="form">
+      <label>Имя<br/><input name="name" placeholder="Иван Иванов" required /></label>
+      <label>Email<br/><input name="email" type="email" placeholder="ivan@example.com" required /></label>
+      <button type="submit">Создать</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Список</h2>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Имя</th>
+          <th>Email</th>
+          <th>Статус</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+          <tr>
+            <td>{{ u.id }}</td>
+            <td>{{ u.name }}</td>
+            <td>{{ u.email }}</td>
+            <td><span class="pill pill-{{ "sent" if u.is_active else "failed" }}">{{ "active" if u.is_active else "inactive" }}</span></td>
+            <td>
+              <form method="post" action="/admin/users/{{ u.id }}/toggle">
+                <button type="submit">{{ "Деактивировать" if u.is_active else "Активировать" }}</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% if not users %}
+      <div class="muted">Пользователей пока нет.</div>
+    {% endif %}
+  </div>
+{% endblock %}
+

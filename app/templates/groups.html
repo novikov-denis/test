@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1>Группы</h1>
+
+  <div class="card">
+    <h2>Создать группу</h2>
+    <form method="post" action="/admin/groups" class="form">
+      <label>Название<br/><input name="name" placeholder="bizdev" required /></label>
+      <button type="submit">Создать</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Список групп</h2>
+    {% if not groups %}
+      <div class="muted">Групп пока нет.</div>
+    {% endif %}
+    {% for g in groups %}
+      <div class="group">
+        <div class="group-head">
+          <div class="group-title">{{ g.name }} <span class="muted">(#{{ g.id }})</span></div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <h3>Участники</h3>
+            <ul class="list">
+              {% for u in users %}
+                {% if members_map.get(g.id) and (u.id in members_map.get(g.id)) %}
+                  <li>
+                    <span>{{ u.email }}</span>
+                    <form method="post" action="/admin/groups/{{ g.id }}/remove_member">
+                      <input type="hidden" name="user_id" value="{{ u.id }}" />
+                      <button type="submit">Убрать</button>
+                    </form>
+                  </li>
+                {% endif %}
+              {% endfor %}
+            </ul>
+            {% if not members_map.get(g.id) %}
+              <div class="muted">Пока нет участников.</div>
+            {% endif %}
+          </div>
+          <div>
+            <h3>Добавить участника</h3>
+            <form method="post" action="/admin/groups/{{ g.id }}/add_member" class="form">
+              <label>Пользователь<br/>
+                <select name="user_id" required>
+                  {% for u in users %}
+                    <option value="{{ u.id }}">{{ u.email }}</option>
+                  {% endfor %}
+                </select>
+              </label>
+              <button type="submit">Добавить</button>
+            </form>
+            {% if not users %}
+              <div class="muted">Сначала создайте пользователя.</div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% endblock %}
+
